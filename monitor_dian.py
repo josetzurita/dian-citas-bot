@@ -6,24 +6,11 @@ Monitor de citas DIAN -> aviso por WhatsApp (CallMeBot) y por correo.
 Busca: Persona Natural + Videoatencion + Devoluciones en
 https://agendamiento.dian.gov.co/
 
-POR QUE CAMBIO (dic 2026)
-  GitHub casi nunca respetaba el "cada 5 minutos": en la practica el bot
-  corria 2 o 3 veces al dia, y muchas de esas veces caia "fuera de ventana"
-  y no consultaba. Ademas el filtro "Bogot" exigia que el nombre del tramite
-  dijera Bogota, cosa que la DIAN no pone, asi que podia callar avisos.
-
-COMO FUNCIONA AHORA
-  - GitHub arranca una ronda cada media hora (si alguna se retrasa, la otra
-    cubre). Cada ronda se queda viva ~55 minutos y consulta cada 5 minutos,
-    todos los dias, a toda hora.
-  - Consulta por HTTP igual que lo hace la propia pagina (sin navegador):
-      GET /  -> token anticsrf (un solo uso)
-      POST /Player.aspx/ObtenerConfiguracion -> token cifrado (1 vez por ronda)
-      POST /Player.aspx/ValidadorValidar     -> Encontrado true/false
-  - Si HAY cita: WhatsApp + correo. Repite el aviso maximo cada 15 min
-    mientras siga abierta.
-  - Si la DIAN falla/bloquea 4 veces seguidas: correo de alerta.
-  - Todos los dias ~7:00 am: correo "sigo activo" con el resumen del dia.
+COMO FUNCIONA
+  - Lunes a viernes, 6:00 am a 8:00 pm (hora Colombia). Cada ronda dura ~55
+    minutos, consulta cada 5 minutos y enciende la siguiente.
+  - Si HAY cita: WhatsApp. Repite el aviso maximo cada 15 min por ronda.
+  - Si la DIAN falla/bloquea 4 veces seguidas: aviso por WhatsApp.
 """
 
 import json, os, re, sys, time, random, smtplib, ssl, urllib.parse
@@ -46,7 +33,7 @@ SMTP_USER = os.environ.get("SMTP_USER", "").strip()
 SMTP_PASS = os.environ.get("SMTP_PASS", "").replace(" ", "").strip()
 SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "465"))
-EMAIL_TO = os.environ.get("EMAIL_TO", "alejabarreto2308@hotmail.com").strip()
+EMAIL_TO = os.environ.get("EMAIL_TO", "").strip()
 
 MODO = os.environ.get("MODO", "vigilar").strip() or "vigilar"   # vigilar | prueba | prueba_aviso | latido
 INTERVALO_SEG = int(os.environ.get("INTERVALO_MIN", "5")) * 60
@@ -277,7 +264,7 @@ def main():
             log("Fallo {} seguido: {}".format(fallos, e))
             cliente = DianClient()
             if fallos >= FALLOS_ANTES_DE_AVISAR and not alerta_fallo_enviada:
-                alerta_fallo_enviada = enviar_correo(
+                alerta_fallo_enviada = avisar(
                     "OJO: el bot DIAN no logra consultar",
                     "Lleva {} consultas seguidas fallando ({}).\nUltimo error: {}".format(fallos, ahora(), e))
 
