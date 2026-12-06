@@ -8,7 +8,7 @@ https://agendamiento.dian.gov.co/
 
 COMO FUNCIONA
   - Lunes a viernes, 6:00 am a 8:00 pm (hora Colombia). Cada ronda dura ~55
-    minutos, consulta cada 5 minutos y enciende la siguiente.
+    minutos, consulta cada 2 minutos y enciende la siguiente.
   - Si HAY cita: WhatsApp. Repite el aviso maximo cada 15 min por ronda.
   - Si la DIAN falla/bloquea 4 veces seguidas: aviso por WhatsApp.
 """
